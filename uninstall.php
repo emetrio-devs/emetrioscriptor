@@ -42,6 +42,9 @@ function emetrio_scriptor_uninstall_cleanup() {
     foreach ( $options as $option ) {
         delete_option( $option );
     }
+
+    // Remove legacy custom CSS meta
+    delete_post_meta_by_key( '_emetrio_scriptor_custom_css' );
     
     // 2. Delete all programmatically generated log entries
     $log_ids = get_posts( array(

@@ -29,7 +29,6 @@ Use it for automated publishing workflows, content pipelines, AI-powered blog ge
 * **Quick Tester:** Test AI content generation and post creation directly from the WordPress admin dashboard.
 * **API Logs:** View recent API requests, publication results, and errors from the plugin dashboard.
 * **Rate Limiting:** Protect the REST API with configurable request rate limits.
-* **Custom CSS:** Add custom CSS to individual posts created through Emetrio Scriptor.
 * **Duplicate Protection:** Configure how duplicate post requests are handled.
 
 == Installation ==
@@ -94,7 +93,6 @@ Yes, it publishes posts when scheduled publishing is enabled and the configured 
 * Added Quick Tester.
 * Added API request logging.
 * Added configurable rate limiting.
-* Added custom CSS support.
 * Added duplicate-post handling.
 
 == Upgrade Notice ==

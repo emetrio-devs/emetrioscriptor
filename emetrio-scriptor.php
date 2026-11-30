@@ -1,6 +1,7 @@
 <?php
 /**
  * Plugin Name: Emetrio Scriptor
+ * Plugin URI: https://github.com/emetrio-devs/emetrioscriptor
  * Description: Publish blog posts via a secure REST API or generate them automatically with your connected AI providers, with scheduling, brand voice settings, and request logs.
  * Version: 1.0.0
  * Author: Emetrio
@@ -172,7 +173,6 @@ function emetrio_scriptor_register_routes() {
                 'categories'         => array( 'required' => false, 'type' => 'array' ),
                 'excerpt'            => array( 'required' => false, 'type' => 'string' ),
                 'featured_image_url' => array( 'required' => false, 'type' => 'string' ),
-                'custom_css'         => array( 'required' => false, 'type' => 'string' ),
                 'tags'               => array( 'required' => false, 'type' => 'array' ),
                 'date'               => array( 'required' => false, 'type' => 'string' ),
             ),
@@ -227,72 +227,6 @@ function emetrio_scriptor_rate_limit_check( $identifier ) {
     return true;
 }
 
-/* -------------------------
-   Sanitizers & Logging Helpers
-   ------------------------- */
-function emetrio_scriptor_sanitize_style_attr( $style ) {
-    $style = trim( wp_strip_all_tags( $style ) );
-    // remove weird control chars
-    $style = preg_replace( '/[^\x20-\x7E]/', '', $style );
-    $low   = strtolower( $style );
-
-    // disallow CSS expressions and javascript: tokens
-    if ( strpos( $low, 'expression(' ) !== false ) {
-        return '';
-    }
-    $style = preg_replace( '#javascript\s*:#i', '', $style );
-
-    // remove url(...) that contains javascript:
-    $style = preg_replace_callback(
-        '#url\(([^)]*)\)#i',
-        function ( $m ) {
-            $u = trim( $m[1], " \t\n\r\0\x0B'\"" );
-            if ( stripos( $u, 'javascript:' ) !== false ) {
-                return 'url()';
-            }
-            return 'url(' . $u . ')';
-        },
-        $style
-    );
-
-    return $style;
-}
-
-// Safe content preview logger (limits output size and collapses whitespace)
-function emetrio_scriptor_log_content_preview( $label, $content ) {
-    if ( ! is_string( $content ) ) {
-        return;
-    }
-    $len = strlen( $content );
-    $preview = preg_replace( '/\s+/', ' ', substr( $content, 0, 1000 ) );
-}
-
-function emetrio_scriptor_sanitize_content_with_style( $html ) {
-    emetrio_scriptor_log_content_preview( 'Sanitize: original content', $html );
-    $allowed = wp_kses_allowed_html( 'post' );
-
-    // allow style attribute on all allowed tags
-    foreach ( $allowed as $tag => $attrs ) {
-        $allowed[ $tag ]['style'] = true;
-    }
-    $clean = wp_kses( $html, $allowed );
-
-    // sanitize inline style attributes using a regex callback (simple & practical)
-    $pattern = '/\sstyle\s*=\s*(["\'])(.*?)\\1/s';
-    $clean   = preg_replace_callback(
-        $pattern,
-        function ( $m ) {
-            $quote = $m[1];
-            $style = $m[2];
-            $safe  = emetrio_scriptor_sanitize_style_attr( $style );
-            return ' style=' . $quote . $safe . $quote;
-        },
-        $clean
-    );
-
-    emetrio_scriptor_log_content_preview( 'Sanitize: cleaned content', $clean );
-    return $clean;
-}
 
 function emetrio_scriptor_resolve_category_ids( $cats ) {
     if ( empty( $cats ) ) {
@@ -452,7 +386,6 @@ function emetrio_scriptor_handle_publish( $request, $scheduled = false ) {
     $category = isset( $params['category'] ) ? $params['category'] : '';
     $excerpt  = isset( $params['excerpt'] ) ? sanitize_text_field( $params['excerpt'] ) : '';
     $feat     = isset( $params['featured_image_url'] ) ? esc_url_raw( $params['featured_image_url'] ) : '';
-    $css      = isset( $params['custom_css'] ) ? $params['custom_css'] : ( isset( $params['custom_styles'] ) ? $params['custom_styles'] : '' );
     
     // Default post status from database option
     $default_status = get_option( 'emetrio_scriptor_default_status', 'draft' );
@@ -469,7 +402,7 @@ function emetrio_scriptor_handle_publish( $request, $scheduled = false ) {
         return new WP_Error( 'missing_data', 'Missing required fields', array( 'status' => 400 ) );
     }
 
-    $content = emetrio_scriptor_sanitize_content_with_style( $content );
+    $content = wp_kses_post( $content );
 
     $post_data = array(
         'post_title'   => $title,
@@ -539,14 +472,6 @@ function emetrio_scriptor_handle_publish( $request, $scheduled = false ) {
         emetrio_scriptor_attach_featured_image( $post_id, $feat );
     }
 
-    // custom css (store as post meta)
-    if ( ! empty( $css ) ) {
-        $css = str_replace( '</style>', '', $css );
-        $css = trim( $css );
-        $css = substr( $css, 0, 10000 );
-        update_post_meta( $post_id, '_emetrio_scriptor_custom_css', $css );
-    }
-
     $tags_input = $params['tags'] ?? ( isset( $params['tag'] ) ? $params['tag'] : '' );
     if ( ! empty( $tags_input ) ) {
         if ( ! is_array( $tags_input ) ) {
@@ -594,34 +519,13 @@ function emetrio_scriptor_get_default_author_id() {
 }
 
 /* -------------------------
-   Print custom CSS on single pages
-   ------------------------- */
-add_action( 'wp_enqueue_scripts', 'emetrio_scriptor_print_custom_css' );
-function emetrio_scriptor_print_custom_css() {
-    if ( is_admin() || ! is_singular() ) {
-        return;
-    }
-    $post_id = get_queried_object_id();
-    if ( ! $post_id ) {
-        return;
-    }
-    $css = get_post_meta( $post_id, '_emetrio_scriptor_custom_css', true );
-    if ( empty( $css ) ) {
-        return;
-    }
-    wp_register_style( 'emetrio-scriptor-custom-css', false, array(), '1.0' );
-    wp_enqueue_style( 'emetrio-scriptor-custom-css' );
-    wp_add_inline_style( 'emetrio-scriptor-custom-css', wp_strip_all_tags( $css ) );
-}
-
-/* -------------------------
    Admin Dashboard & Settings
    ------------------------- */
 add_action( 'admin_menu', 'emetrio_scriptor_add_admin_menu' );
 function emetrio_scriptor_add_admin_menu() {
     add_menu_page(
         'Emetrio Scriptor',
-        'Emetrio Scriptor',
+        'Scriptor',
         'manage_options',
         'emetrio-scriptor',
         'emetrio_scriptor_render_admin_page',
@@ -646,7 +550,7 @@ function emetrio_scriptor_register_settings() {
     register_setting( 'emetrio_scriptor_scheduler_group', 'emetrio_scriptor_schedule_weekdays', array( 'sanitize_callback' => 'emetrio_scriptor_sanitize_weekdays', 'default' => array() ) );
     register_setting( 'emetrio_scriptor_scheduler_group', 'emetrio_scriptor_schedule_dayofmonth', array( 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return min( 31, max( 1, absint( $v ) ) ); }, 'default' => 1 ) );
     register_setting( 'emetrio_scriptor_scheduler_group', 'emetrio_scriptor_schedule_hour', array( 'type' => 'integer', 'sanitize_callback' => function ( $v ) { return min( 23, absint( $v ) ); }, 'default' => 0 ) );
-    register_setting( 'emetrio_scriptor_scheduler_group', 'emetrio_scriptor_schedule_time', array( 'sanitize_callback' => 'emetrio_scriptor_sanitize_schedule_time', 'default' => '00:00' ) );
+    register_setting( 'emetrio_scriptor_scheduler_group', 'emetrio_scriptor_schedule_time', array( 'type' => 'string', 'sanitize_callback' => 'emetrio_scriptor_sanitize_schedule_time', 'default' => '00:00' ) );
     // register_setting( 'emetrio_scriptor_scheduler_group', 'emetrio_scriptor_ollama_host', array( 'sanitize_callback' => 'esc_url_raw', 'default' => 'http://localhost:11434' ) );
     // register_setting( 'emetrio_scriptor_scheduler_group', 'emetrio_scriptor_ollama_model', array( 'sanitize_callback' => 'sanitize_text_field', 'default' => 'llama3' ) );
     // register_setting( 'emetrio_scriptor_scheduler_group', 'emetrio_scriptor_ollama_api_key', array( 'sanitize_callback' => 'sanitize_text_field', 'default' => '' ) );
@@ -681,12 +585,10 @@ function emetrio_scriptor_sanitize_weekdays( $input ) {
 
 function emetrio_scriptor_sanitize_schedule_time( $time_str ) {
     $time_str = sanitize_text_field( $time_str );
-    if ( ! empty( $time_str ) ) {
-        $parts = explode( ':', $time_str );
-        $hour  = (int) $parts[0];
-        update_option( 'emetrio_scriptor_schedule_hour', $hour );
+    if ( ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $time_str ) ) {
+        $time_str = '00:00';
     }
-    update_option( 'emetrio_scriptor_settings_last_updated', current_time( 'timestamp' ) );
+    update_option( 'emetrio_scriptor_schedule_hour', (int) $time_str );
     
     // --- NEW: Clear last_used_time when settings change so new time can be used for generation ---
     update_option( 'emetrio_scriptor_last_used_time', '' );
@@ -731,7 +633,7 @@ function emetrio_scriptor_enqueue_admin_assets( $hook ) {
             'context'  => 'posts_list',
             'adminUrl' => admin_url( 'admin.php?page=emetrio-scriptor' ),
             'i18n'     => array(
-                'tryScriptor' => __( 'Try Emetrio Scriptor', 'emetrio-scriptor' ),
+                'tryScriptor' => __( 'Try Scriptor', 'emetrio-scriptor' ),
             ),
         ) );
     }
@@ -823,7 +725,7 @@ function emetrio_scriptor_render_admin_page() {
         <h2 style="display:none;"></h2>
         <div class="emetrio-scriptor-header">
             <div class="emetrio-scriptor-logo">
-                <h1>Emetrio Scriptor</h1>
+                <h1>Scriptor</h1>
             </div>
             <div>
                 <a href="<?php echo esc_url( admin_url( 'post-new.php' ) ); ?>" class="emetrio-scriptor-btn-secondary" style="text-decoration: none;"><?php esc_html_e( 'Back to Posts', 'emetrio-scriptor' ); ?></a>
@@ -1191,12 +1093,11 @@ function emetrio_scriptor_render_admin_page() {
                 <?php
                 $sample_json = '{
     "title": "My Auto Generated Blog Post",
-    "content": "<p>This is the HTML content of the blog post. Custom styles are allowed.</p>",
+    "content": "<p>This is the HTML content of the blog post.</p>",
     "excerpt": "Short excerpt for the post search previews.",
     "categories": ["Technology", "Automations"],
     "tags": ["AI", "API", "WordPress"],
     "featured_image_url": "https://example.com/images/blog-banner.jpg",
-    "custom_css": ".my-post-class { color: #3f51b5; }",
     "date": "2026-08-20 10:00:00"
 }';
                 ?>
@@ -1211,7 +1112,7 @@ function emetrio_scriptor_render_admin_page() {
                         ?>
                     </li>
                     <li><?php esc_html_e( 'Scroll down to the "Application Passwords" section.', 'emetrio-scriptor' ); ?></li>
-                    <li><?php esc_html_e( 'Enter an App Name (e.g. "Emetrio Scriptor Client") and click "Add New Application Password".', 'emetrio-scriptor' ); ?></li>
+                    <li><?php esc_html_e( 'Enter an App Name (e.g. "Scriptor Client") and click "Add New Application Password".', 'emetrio-scriptor' ); ?></li>
                     <li><?php esc_html_e( 'Copy the generated 24-character password (it will not be shown again).', 'emetrio-scriptor' ); ?></li>
                     <li><?php esc_html_e( 'In your external agent (like OpenClaw, Python script, or Postman), use standard HTTP Basic Authentication with:', 'emetrio-scriptor' ); ?>
                         <ul style="list-style-type: disc; margin-left: 20px; margin-top: 5px;">
@@ -1224,8 +1125,8 @@ function emetrio_scriptor_render_admin_page() {
                 <p><strong><?php esc_html_e( 'How to Setup & Authorize AI Connectors:', 'emetrio-scriptor' ); ?></strong></p>
                 <ol style="margin-left: 20px; list-style-type: decimal; color: #57606a; font-size: 13.5px; line-height: 1.6; margin-bottom: 25px;">
                     <li><?php esc_html_e( 'Ensure an AI provider or AI connector plugin is active on your WordPress site (using the standard WordPress AI / AI Client framework).', 'emetrio-scriptor' ); ?></li>
-                    <li><?php esc_html_e( 'Navigate to Settings → Connector Approvals in your WordPress Dashboard and accept/allow access for Emetrio Scriptor.', 'emetrio-scriptor' ); ?></li>
-                    <li><?php esc_html_e( 'Under Emetrio Scriptor → Scheduler, select your preferred AI provider or leave it as "Default preferred AI Provider".', 'emetrio-scriptor' ); ?></li>
+                    <li><?php esc_html_e( 'Navigate to Settings → Connector Approvals in your WordPress Dashboard and accept/allow access for Scriptor.', 'emetrio-scriptor' ); ?></li>
+                    <li><?php esc_html_e( 'Under Scriptor → Scheduler, select your preferred AI provider or leave it as "Default preferred AI Provider".', 'emetrio-scriptor' ); ?></li>
                 </ol>
 
                 <p><strong><?php esc_html_e( 'Test in Postman:', 'emetrio-scriptor' ); ?></strong></p>
@@ -1270,7 +1171,7 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]</div>
                         <span id="emetrio-scriptor-ai-gen-msg" style="color:#d63638;font-size:13px;"></span>
                     </div>
                 </div>
-                <p class="emetrio-scriptor-desc"><?php esc_html_e( 'Simulate sending a payload to your Emetrio Scriptor publish endpoint local to check validation, media handling, and categories.', 'emetrio-scriptor' ); ?></p>
+                <p class="emetrio-scriptor-desc"><?php esc_html_e( 'Simulate sending a payload to your Scriptor publish endpoint local to check validation, media handling, and categories.', 'emetrio-scriptor' ); ?></p>
 
                 <form method="post" action="" style="margin-top: 20px;">
                     <?php wp_nonce_field( 'emetrio_scriptor_test_action', 'emetrio_scriptor_test_nonce' ); ?>
@@ -1347,14 +1248,14 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]</div>
         <div id="logs" class="emetrio-scriptor-tab-content <?php echo $active_tab === 'logs' ? 'active' : ''; ?>">
             <div class="emetrio-scriptor-card">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-                    <h2 style="margin:0;"><?php esc_html_e( 'Emetrio Scriptor API Logs', 'emetrio-scriptor' ); ?></h2>
+                    <h2 style="margin:0;"><?php esc_html_e( 'Scriptor API Logs', 'emetrio-scriptor' ); ?></h2>
                     <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Clear all API logs? This cannot be undone.', 'emetrio-scriptor' ) ); ?>');">
                         <?php wp_nonce_field( 'emetrio_scriptor_clear_logs' ); ?>
                         <input type="hidden" name="action" value="emetrio_scriptor_clear_logs" />
                         <button type="submit" class="emetrio-scriptor-btn-secondary"><?php esc_html_e( 'Clear Logs', 'emetrio-scriptor' ); ?></button>
                     </form>
                 </div>
-                <p class="emetrio-scriptor-desc"><?php esc_html_e( 'Recent API requests and publication outcomes logged via Emetrio Scriptor.', 'emetrio-scriptor' ); ?></p>
+                <p class="emetrio-scriptor-desc"><?php esc_html_e( 'Recent API requests and publication outcomes logged via Scriptor.', 'emetrio-scriptor' ); ?></p>
                 
                 <?php
                 $logs_query = new WP_Query( array(
