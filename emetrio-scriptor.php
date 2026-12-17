@@ -2,8 +2,10 @@
 /**
  * Plugin Name: Emetrio Scriptor
  * Plugin URI: https://github.com/emetrio-devs/emetrioscriptor
- * Description: Publish blog posts via a secure REST API or generate them automatically with your connected AI providers, with scheduling, brand voice settings, and request logs.
+ * Description: Create draft or pending-review blog posts via a secure REST API or generate them automatically on a schedule with your connected AI providers, brand voice settings, and request logs.
  * Version: 1.0.0
+ * Requires at least: 5.0
+ * Requires PHP: 7.2
  * Author: Emetrio
  * Author URI: https://www.emetrio.com/
  * License: GPLv2 or later
