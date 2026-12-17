@@ -3,27 +3,27 @@ Contributors: nikunjvyas, emetriodevs
 Donate link: https://www.emetrio.com/
 Tags: posts, auto-post, rest api, automation, blog
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.2
 Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Automate WordPress blog publishing with a REST API, AI content generation, scheduled publishing, Brand DNA, featured images, and API logs.
+Automate WordPress blog post creation with a REST API, AI content generation, scheduled drafting, Brand DNA, featured images, and API logs.
 
 == Description ==
 
-**Emetrio Scriptor** is a lightweight WordPress plugin for automated blog publishing. It lets external systems publish posts through a dedicated REST API and can also generate and publish blog content automatically using connected AI providers.
+**Emetrio Scriptor** is a lightweight WordPress plugin for automated blog post creation. It lets external systems submit posts as drafts or pending review through a dedicated REST API, and can also generate blog content automatically on a schedule using connected AI providers.
 
-Use it for automated publishing workflows, content pipelines, AI-powered blog generation, and scheduled WordPress publishing.
+Use it for automated editorial workflows, content pipelines, AI-powered blog drafting, and scheduled content preparation.
 
 ### Key Features:
 
-* **REST API Publishing:** Publish WordPress posts programmatically through `/wp-json/blog-api/v1/publish`.
+* **REST API Post Creation:** Create WordPress posts (as Draft or Pending Review) programmatically through `/wp-json/blog-api/v1/publish`.
 * **WordPress Authentication:** Uses standard WordPress authentication with Application Passwords for secure API access.
 * **AI Content Generation:** Generate blog titles, content, excerpts, categories, tags, and featured-image descriptions using connected AI providers.
 * **AI Provider Selection:** Configure the preferred AI provider for automated content generation.
-* **Scheduled Publishing:** Automatically generate and publish content according to configured days, times, and frequency.
+* **Scheduled Generation:** Automatically generate and save posts (as Draft or Pending Review) according to configured days, times, and frequency.
 * **Brand DNA:** Configure language, business type, brand voice and tone, target audience, service area, and topics to avoid for AI-generated content.
 * **Featured Images:** Provide an image URL and image upload for automatic download and attachment.
 * **Quick Tester:** Test AI content generation and post creation directly from the WordPress admin dashboard.
@@ -36,7 +36,7 @@ Use it for automated publishing workflows, content pipelines, AI-powered blog ge
 1. Install the plugin from the WordPress Plugins directory, or upload the `emetrio-scriptor` folder to `/wp-content/plugins/`.
 2. Activate the plugin through the 'Plugins' screen in WordPress Admin.
 3. Go to 'Emetrio Scriptor' in the WordPress admin dashboard.
-4. Configure the API, publishing, AI, Brand DNA, and scheduling settings as required.
+4. Configure the API, post status, AI, Brand DNA, and scheduling settings as required.
 5. If using automated AI generation, ensure your connected AI provider is active and authorized under Settings → Connector Approvals.
 6. For REST API authentication, create a WordPress Application Password for the user account that will make API requests.
 
@@ -48,7 +48,7 @@ Use standard WordPress authentication with an Application Password assigned to a
 
 = What is the REST API endpoint? =
 
-The publishing endpoint is:
+The post creation endpoint is:
 
 `/wp-json/blog-api/v1/publish`
 
@@ -60,7 +60,7 @@ Yes. The plugin includes an API Reference section with an example request payloa
 
 = Can Emetrio Scriptor generate posts automatically? =
 
-Yes. Enable scheduled publishing and configure the required publishing frequency, day, time, AI provider, and content settings.
+Yes. Enable scheduled generation and configure the required frequency, day, time, AI provider, and content settings.
 
 = Can I test AI generation without waiting for the schedule? =
 
@@ -78,15 +78,15 @@ Yes. You can provide an image URL, or upload an image from the Media Library, wh
 
 The API Logs tab in the Emetrio Scriptor dashboard displays recent requests, publication results, and errors.
 
-= Does Emetrio Scriptor automatically publish posts? =
+= Does Emetrio Scriptor automatically publish posts live? =
 
-Yes, it publishes posts when scheduled publishing is enabled and the configured schedule conditions are met. Otherwise, posts can be created through the REST API or Quick Tester according to the selected settings.
+No. Posts created via the REST API or scheduled generation are saved as Draft or Pending Review (based on your Default Post Status setting) for editorial review. Immediate publishing is only available when testing manually in the admin Quick Tester.
 
 == Changelog ==
 
 = 1.0.0 =
 * Initial release.
-* Added REST API publishing.
+* Added REST API post creation.
 * Added scheduled AI content generation.
 * Added AI provider configuration.
 * Added Brand DNA settings.
