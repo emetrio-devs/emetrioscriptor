@@ -25,7 +25,7 @@ function emetrioScriptorSwitchTab(evt, tabId) {
             var refUrl = new URL(referers[i].value, window.location.origin);
             refUrl.searchParams.set('tab', tabId);
             referers[i].value = refUrl.pathname + refUrl.search;
-        } catch(e) {
+        } catch (e) {
             if (referers[i].value.indexOf('?') !== -1) {
                 var base = referers[i].value.split('?')[0];
                 var query = referers[i].value.split('?')[1];
@@ -41,12 +41,12 @@ function emetrioScriptorSwitchTab(evt, tabId) {
 
 function emetrioScriptorCopyToClipboard(text, button) {
     var original = button.textContent;
-    navigator.clipboard.writeText(text).then(function() {
+    navigator.clipboard.writeText(text).then(function () {
         button.textContent = 'Copied';
-        setTimeout(function() { button.textContent = original; }, 1500);
-    }, function() {
+        setTimeout(function () { button.textContent = original; }, 1500);
+    }, function () {
         button.textContent = 'Failed';
-        setTimeout(function() { button.textContent = original; }, 1500);
+        setTimeout(function () { button.textContent = original; }, 1500);
     });
 }
 
@@ -55,16 +55,16 @@ function emetrioScriptorShowTestResult(text) {
     document.getElementById('emetrio-scriptor-test-result').style.display = '';
 }
 
-jQuery(document).ready(function($) {
+jQuery(document).ready(function ($) {
 
     if (typeof emetrioScriptorData !== 'undefined' && emetrioScriptorData.context === 'admin_page') {
 
-        var $aiBtn     = $('#emetrio-scriptor-ai-gen-btn');
-        var $aiLabel   = $aiBtn.find('.emetrio-scriptor-ai-label');
+        var $aiBtn = $('#emetrio-scriptor-ai-gen-btn');
+        var $aiLabel = $aiBtn.find('.emetrio-scriptor-ai-label');
         var $aiSpinner = $('#emetrio-scriptor-ai-inline-spinner');
-        var $runBtn    = $('#emetrio-scriptor-run-local-test-btn');
+        var $runBtn = $('#emetrio-scriptor-run-local-test-btn');
 
-        $aiBtn.on('click', function(e) {
+        $aiBtn.on('click', function (e) {
             e.preventDefault();
             var original = $aiLabel.text();
             $aiBtn.prop('disabled', true).attr('aria-disabled', 'true');
@@ -76,7 +76,7 @@ jQuery(document).ready(function($) {
                 url: ajaxurl,
                 type: 'POST',
                 data: { action: 'emetrio_scriptor_generate_ai_preview', _ajax_nonce: emetrioScriptorData.aiNonce },
-                success: function(response) {
+                success: function (response) {
                     $aiBtn.prop('disabled', false).attr('aria-disabled', 'false');
                     $runBtn.prop('disabled', false).attr('aria-disabled', 'false');
                     $aiLabel.text(original);
@@ -95,7 +95,7 @@ jQuery(document).ready(function($) {
                         emetrioScriptorShowTestResult(response && response.data ? response.data : emetrioScriptorData.i18n.aiFailed);
                     }
                 },
-                error: function() {
+                error: function () {
                     $aiBtn.prop('disabled', false).attr('aria-disabled', 'false');
                     $runBtn.prop('disabled', false).attr('aria-disabled', 'false');
                     $aiLabel.text(original);
@@ -105,21 +105,21 @@ jQuery(document).ready(function($) {
             });
         });
 
-        $('form.emetrio-scriptor-card').on('submit', function() {
-            try { localStorage.setItem('emetrio_scriptor_active_tab', $('.emetrio-scriptor-tab-content.active').attr('id') || 'settings'); } catch(e) {}
+        $('form.emetrio-scriptor-card').on('submit', function () {
+            try { localStorage.setItem('emetrio_scriptor_active_tab', $('.emetrio-scriptor-tab-content.active').attr('id') || 'settings'); } catch (e) { }
         });
 
         try {
             var urlParams = new URL(window.location.href).searchParams;
-            var urlTab    = urlParams.get('tab');
+            var urlTab = urlParams.get('tab');
             var storedTab = localStorage.getItem('emetrio_scriptor_active_tab');
             if (!urlTab && storedTab) {
-                var btn = $('.emetrio-scriptor-tab-link').filter(function() { return $(this).attr('onclick').indexOf("'" + storedTab + "'") > -1; }).first();
+                var btn = $('.emetrio-scriptor-tab-link').filter(function () { return $(this).attr('onclick').indexOf("'" + storedTab + "'") > -1; }).first();
                 if (btn.length) { btn.trigger('click'); }
             } else {
                 if (storedTab) { localStorage.removeItem('emetrio_scriptor_active_tab'); }
             }
-        } catch(e) {}
+        } catch (e) { }
 
         var $freq = $('#emetrio_scriptor_schedule_frequency');
         function toggleRows() {
@@ -138,7 +138,7 @@ jQuery(document).ready(function($) {
 
         var nextRunData = emetrioScriptorData.nextRun;
         var $timer = $('#emetrio-scriptor-countdown-timer');
-        var $desc  = $('#emetrio-scriptor-next-run-date-desc');
+        var $desc = $('#emetrio-scriptor-next-run-date-desc');
 
         if (nextRunData && typeof nextRunData === 'object' && nextRunData.timestamp) {
             var tzName = nextRunData.timezone || 'UTC';
@@ -148,23 +148,23 @@ jQuery(document).ready(function($) {
                     hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
                 }).formatToParts(new Date(nextRunData.timestamp * 1000));
                 var p = {};
-                parts.forEach(function(part) { p[part.type] = part.value; });
+                parts.forEach(function (part) { p[part.type] = part.value; });
                 var formatted = p.day + '-' + p.month + '-' + p.year + ' ' + p.hour + ':' + p.minute + ':' + p.second + ' ' + p.dayPeriod;
                 $desc.text(emetrioScriptorData.i18n.targetDate + formatted);
-            } catch(e) {
+            } catch (e) {
                 var d = new Date(nextRunData.timestamp * 1000);
-                var pad = function(n) { return String(n).padStart(2, '0'); };
+                var pad = function (n) { return String(n).padStart(2, '0'); };
                 var fallback = pad(d.getUTCDate()) + '-' + pad(d.getUTCMonth() + 1) + '-' + d.getUTCFullYear() + ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds());
                 $desc.text(emetrioScriptorData.i18n.scheduled + fallback);
             }
 
             function updateCountdown() {
                 var targetMs = parseInt(nextRunData.timestamp) * 1000;
-                var nowMs    = Date.now();
-                var diffSec  = Math.floor((targetMs - nowMs) / 1000);
+                var nowMs = Date.now();
+                var diffSec = Math.floor((targetMs - nowMs) / 1000);
                 if (diffSec <= 60) { $timer.text(emetrioScriptorData.i18n.checkingRun); return; }
-                var days    = Math.floor(diffSec / 86400);
-                var hours   = Math.floor((diffSec % 86400) / 3600);
+                var days = Math.floor(diffSec / 86400);
+                var hours = Math.floor((diffSec % 86400) / 3600);
                 var minutes = Math.floor((diffSec % 3600) / 60);
                 var seconds = diffSec % 60;
                 var timerStr = '';
@@ -180,7 +180,7 @@ jQuery(document).ready(function($) {
         }
 
         var $loadMoreBtn = $('#emetrio-scriptor-load-more-logs');
-        $loadMoreBtn.on('click', function() {
+        $loadMoreBtn.on('click', function () {
             var $btn = $(this);
             var originalText = $btn.text();
             $btn.prop('disabled', true).text(emetrioScriptorData.i18n.loading);
@@ -188,7 +188,7 @@ jQuery(document).ready(function($) {
                 url: ajaxurl,
                 type: 'POST',
                 data: { action: 'emetrio_scriptor_load_more_logs', nonce: $btn.data('nonce'), paged: $btn.data('next-page'), row_count: $btn.data('row-count') },
-                success: function(response) {
+                success: function (response) {
                     if (response && response.success && response.data) {
                         $('#emetrio-scriptor-logs-tbody').append(response.data.html);
                         $btn.data('next-page', response.data.next_page);
@@ -198,7 +198,7 @@ jQuery(document).ready(function($) {
                         $btn.prop('disabled', false).text(originalText);
                     }
                 },
-                error: function() {
+                error: function () {
                     $btn.prop('disabled', false).text(originalText);
                     $('#emetrio-scriptor-load-more-msg').text(emetrioScriptorData.i18n.logsError);
                 }
@@ -206,7 +206,7 @@ jQuery(document).ready(function($) {
         });
 
         var emetrioScriptorMediaUploader;
-        $('#emetrio-scriptor-media-upload-btn').on('click', function(e) {
+        $('#emetrio-scriptor-media-upload-btn').on('click', function (e) {
             e.preventDefault();
             if (emetrioScriptorMediaUploader) { emetrioScriptorMediaUploader.open(); return; }
             emetrioScriptorMediaUploader = wp.media({
@@ -214,7 +214,7 @@ jQuery(document).ready(function($) {
                 button: { text: emetrioScriptorData.i18n.useImage },
                 multiple: false
             });
-            emetrioScriptorMediaUploader.on('select', function() {
+            emetrioScriptorMediaUploader.on('select', function () {
                 var attachment = emetrioScriptorMediaUploader.state().get('selection').first().toJSON();
                 $('#emetrio-scriptor-test-featured-image').val(attachment.url);
             });
