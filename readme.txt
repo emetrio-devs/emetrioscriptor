@@ -82,6 +82,16 @@ The API Logs tab in the Emetrio Scriptor dashboard displays recent requests, pub
 
 No. Posts created via the REST API or scheduled generation are saved as Draft or Pending Review (based on your Default Post Status setting) for editorial review. Immediate publishing is only available when testing manually in the admin Quick Tester.
 
+== Screenshots ==
+
+1. Configuration tab – Configure rate limiting, default post status, duplicate-post handling, and required API user capability.
+2. Brand DNA tab – Set language, business type, brand voice and tone, target audience, service area, and topics to avoid for AI-generated content.
+3. Scheduler tab – Configure automated AI blog post generation frequency, day, time, and connected AI provider.
+4. API Reference tab – View the `/wp-json/blog-api/v1/publish` REST API endpoint details, authentication instructions, and example JSON payload.
+5. Quick Tester tab – Manually test AI content generation, featured image URL or Media Library upload, and post creation.
+6. API Logs tab – Monitor recent API requests, publication results, and error logs from the plugin dashboard.
+7. Try Scriptor button – Quick-access "Try Scriptor" button added to the WordPress Posts listing screen.
+
 == Changelog ==
 
 = 1.0.0 =

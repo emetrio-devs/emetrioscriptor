@@ -29,9 +29,30 @@
     font-size: 24px;
     font-weight: 700;
     color: #111;
-    background: linear-gradient(135deg, #3f51b5 0%, #00bcd4 100%);
+    /* background: linear-gradient(35deg, #000000 0%, #eed214 100%); */
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    background: linear-gradient(to right,
+            #000 20%,
+            #eed214 30%,
+            #000 70%,
+            #eed214 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-fill-color: transparent;
+    background-size: 500% auto;
+    animation: textShine 5s ease-in-out infinite alternate;
+}
+
+@keyframes textShine {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    100% {
+        background-position: 100% 50%;
+    }
 }
 
 /* Tabs */
@@ -61,12 +82,12 @@
 }
 
 .emetrio-scriptor-tab-link:hover {
-    color: #0969da;
+    color: #000;
 }
 
 .emetrio-scriptor-tab-link.active {
-    color: #0969da;
-    border-bottom-color: #0969da;
+    color: #000;
+    border-bottom-color: #000;
 }
 
 /* Container Cards */
@@ -173,9 +194,10 @@
 .emetrio-scriptor-input-wrap select:focus,
 .emetrio-scriptor-input-wrap textarea:focus {
     /* background-color: #fff; */
-    border-color: #0969da;
+    border-color: #000;
     outline: none;
-    box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+    /* box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15); */
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
 }
 
 .emetrio-scriptor-desc {
@@ -312,7 +334,7 @@
 
 /* Buttons */
 .emetrio-scriptor-btn-primary {
-    background: #0969da !important;
+    background: #000 !important;
     color: #fff !important;
     border: 1px solid rgba(27, 31, 36, 0.15) !important;
     padding: 10px 20px;
@@ -321,11 +343,13 @@
     font-weight: 600 !important;
     cursor: pointer !important;
     box-shadow: 0 1px 0 rgba(27, 31, 35, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-    transition: background 0.2s;
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .emetrio-scriptor-btn-primary:hover {
-    background: #0c57d0 !important;
+    background: #000 !important;
+    transform: translateY(-2px);
+
 }
 
 .emetrio-scriptor-btn-secondary {
@@ -337,19 +361,21 @@
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .emetrio-scriptor-btn-secondary:hover {
-    background: #f3f4f6;
-    border-color: #0969da;
+    /* background: #f3f4f6;
+    border-color: #000; */
+    color: #24292f !important;
+    transform: translateY(-2px);
 }
 
 /* Try Button in standard WordPress headers */
 .emetrio-scriptor-try-btn {
     display: inline-flex;
     align-items: center;
-    background: #0969da;
+    background: #000;
     color: #ffffff !important;
     border: none;
     border-radius: 6px;
@@ -358,12 +384,15 @@
     font-weight: 600;
     text-decoration: none;
     margin-left: 10px;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, transform 0.2s ease;
 }
 
 .emetrio-scriptor-try-btn:hover {
-    background: #0c57d0;
+    background: #000;
+    transform: translateY(-2px);
+
 }
+
 
 .dashicons-airplane:before {
     margin-right: 4px;
@@ -487,7 +516,7 @@
 }
 
 .emetrio-scriptor-switch input:checked+.emetrio-scriptor-slider {
-    background-color: #0969da;
+    background-color: #000;
 }
 
 .emetrio-scriptor-switch input:checked+.emetrio-scriptor-slider:before {

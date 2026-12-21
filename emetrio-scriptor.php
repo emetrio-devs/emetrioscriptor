@@ -531,9 +531,14 @@ function emetrio_scriptor_add_admin_menu() {
         'manage_options',
         'emetrio-scriptor',
         'emetrio_scriptor_render_admin_page',
-        'dashicons-airplane',
-        80
+        plugin_dir_url( __FILE__ ) . 'admin/images/emetrio-logo.png',
+        4.5
     );
+}
+
+add_action( 'admin_head', 'emetrio_scriptor_admin_menu_icon_style' );
+function emetrio_scriptor_admin_menu_icon_style() {
+    echo '<style>#toplevel_page_emetrio-scriptor .wp-menu-image img { width: 20px; height: 20px; padding: 7px 0 0; opacity: 1; object-fit: contain; }</style>';
 }
 
 add_action( 'admin_init', 'emetrio_scriptor_register_settings' );
@@ -730,7 +735,7 @@ function emetrio_scriptor_render_admin_page() {
                 <h1>Scriptor</h1>
             </div>
             <div>
-                <a href="<?php echo esc_url( admin_url( 'post-new.php' ) ); ?>" class="emetrio-scriptor-btn-secondary" style="text-decoration: none;"><?php esc_html_e( 'Back to Posts', 'emetrio-scriptor' ); ?></a>
+                <a href="<?php echo esc_url( admin_url( 'edit.php' ) ); ?>" class="emetrio-scriptor-btn-secondary" style="text-decoration: none;"><?php esc_html_e( 'Back to Posts', 'emetrio-scriptor' ); ?></a>
             </div>
         </div>
 
@@ -1162,7 +1167,7 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]</div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                     <h2 style="margin: 0;"><?php esc_html_e( 'Local API Tester', 'emetrio-scriptor' ); ?></h2>
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <button type="button" id="emetrio-scriptor-ai-gen-btn" class="button button-secondary" style="margin:0; display:inline-flex; align-items:center; gap:8px;">
+                        <button type="button" id="emetrio-scriptor-ai-gen-btn" class="button emetrio-scriptor-btn-primary" style="margin:0; display:inline-flex; align-items:center; gap:8px;">
                             <!-- inline sparkles SVG -->
                             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="flex:0 0 20px;">
                                 <path fill="currentColor" d="M12 2l1.8 3.6L18 7l-3.6 1.4L12 12 10.6 8.4 7 7l4.2-1.4L12 2zM4 13l.6 1.2L6 16l-1.4.6L4 18l-.6-1.4L2 16l1.4-.6L4 13zM20 16l.6 1.2L22 18l-1.4.6L20 20l-.6-1.4L18 18l1.4-.6L20 16z"/>
